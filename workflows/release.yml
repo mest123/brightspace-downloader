@@ -1,0 +1,47 @@
+name: Create Release
+
+on:
+  push:
+    paths:
+      - manifest.json
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version from manifest
+        id: version
+        run: |
+          VERSION=$(jq -r '.version' manifest.json)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create zip
+        run: |
+          mkdir build
+
+          zip -r \
+            build/BrightspaceDownloader-${{ steps.version.outputs.version }}.zip \
+            manifest.json \
+            background.js \
+            content.js \
+            luchat.js \
+            popup.html \
+            popup.js \
+            shared.css \
+            icons
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Brightspace Downloader v${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          files: |
+            build/BrightspaceDownloader-${{ steps.version.outputs.version }}.zip
