@@ -2,27 +2,26 @@ name: Release Extension
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
 
 permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  release:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Get version
+      - name: Read version
         id: version
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
+          VERSION=$(jq -r '.version' manifest.json)
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Create extension zip
+      - name: Create zip
         run: |
           mkdir build
 
@@ -30,13 +29,21 @@ jobs:
             build/BrightspaceDownloader-${{ steps.version.outputs.version }}.zip \
             . \
             -x ".git/*" \
-            -x ".github/*" \
-            -x "*.md" \
-            -x "*.gitignore"
+            -x ".github/*"
 
-      - name: Create GitHub Release
+      - name: Delete old release if exists
+        continue-on-error: true
+        uses: dev-drprasad/delete-tag-and-release@v1.1
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.version }}
           name: Brightspace Downloader v${{ steps.version.outputs.version }}
+          generate_release_notes: true
           files: |
             build/BrightspaceDownloader-${{ steps.version.outputs.version }}.zip
