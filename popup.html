@@ -195,6 +195,59 @@
       transform: scale(.98);
     }
 
+    .update-card {
+      margin-bottom: 12px;
+      padding: 11px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 10%, var(--card));
+      font-size: 12px;
+    }
+
+    .update-card-title {
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .update-card-versions {
+      margin: 3px 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .update-card-versions strong {
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    .update-card-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .update-card-actions a {
+      flex: 1;
+      padding: 7px 8px;
+      border: 1px solid var(--accent);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--accent);
+      text-align: center;
+      font-weight: 700;
+      text-decoration: none;
+      transition: .2s ease;
+    }
+
+    .update-card-actions a:first-child {
+      background: var(--accent);
+      color: white;
+    }
+
+    .update-card-actions a:hover {
+      transform: translateY(-1px);
+    }
+
     /* Settings */
 
     .settings {
@@ -650,6 +703,7 @@
     </header>
 
     <main class="body">
+      <div id="updateBanner" hidden></div>
       <button id="open">Open downloader</button>
 
       <section id="settings" class="settings" hidden>

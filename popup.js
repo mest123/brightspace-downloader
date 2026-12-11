@@ -12,6 +12,10 @@ const defaults={
   ]
 };
 
+const GITHUB_OWNER = 'mest123';
+const GITHUB_REPO = 'brightspace-downloader';
+const CURRENT_VERSION = chrome.runtime.getManifest().version;
+
 const themes={
   blue:{a:'#2457c5',b:'#3364cf',s:'#eaf0ff',r:['#5f8fff','#7ca7ff','#99c0ff','#b2d4ff'],nl:'Blauw',en:'Blue'},
   green:{a:'#43835a',b:'#4b9565',s:'#ebf8ef',r:['#61a677','#7fba8f','#a4d1ad','#c8e5ca'],nl:'Groen',en:'Green'},
@@ -284,6 +288,108 @@ async function updateToolbarIcon(){
   await chrome.action.setIcon({imageData:ctx.getImageData(0,0,128,128)});
 }
 
+function showUpdateBanner(version, releaseUrl, downloadUrl, assetName){
+  const banner=$('updateBanner');
+  if(!banner)return;
+
+  const card=document.createElement('div');
+  card.className='update-card';
+
+  const title=document.createElement('div');
+  title.className='update-card-title';
+  title.textContent=s.language==='en'?'Update available':'Update beschikbaar';
+
+  const versions=document.createElement('div');
+  versions.className='update-card-versions';
+  const currentLabel=s.language==='en'?'Current version':'Huidige versie';
+  const latestLabel=s.language==='en'?'New version':'Nieuwe versie';
+  const downloadLabel=s.language==='en'?'Download':'Download';
+  const instruction=s.language==='en'
+    ? 'Download and reload the extension.'
+    : 'Download en reload de extensie.';
+  versions.append(
+    document.createTextNode(`${currentLabel}: `)
+  );
+  const current=document.createElement('strong');
+  current.textContent=CURRENT_VERSION;
+  versions.append(current,document.createElement('br'),
+    document.createTextNode(`${latestLabel}: `));
+  const latest=document.createElement('strong');
+  latest.textContent=version;
+  versions.append(latest,document.createElement('br'),
+    document.createTextNode(`${downloadLabel}: `));
+  const asset=document.createElement('strong');
+  asset.textContent=assetName;
+  versions.append(asset,document.createElement('br'),
+    document.createTextNode(instruction));
+
+  const actions=document.createElement('div');
+  actions.className='update-card-actions';
+
+  const download=document.createElement('a');
+  download.href=downloadUrl;
+  download.target='_blank';
+  download.rel='noopener noreferrer';
+  download.textContent=s.language==='en'
+    ? 'Download update'
+    : 'Update downloaden';
+
+  const info=document.createElement('a');
+  info.href='https://github.com/mest123/brightspace-downloader/releases/latest';
+  info.target='_blank';
+  info.rel='noopener noreferrer';
+  info.textContent=s.language==='en'?'What’s new?':'Wat is nieuw?';
+
+  actions.append(download,info);
+  card.append(title,versions,actions);
+
+  banner.replaceChildren(card);
+  banner.hidden=false;
+}
+
+function isNewerVersion(latest, current){
+  const latestParts=latest.split('.').map(part=>Number.parseInt(part,10));
+  const currentParts=current.split('.').map(part=>Number.parseInt(part,10));
+  if(latestParts.some(Number.isNaN)||currentParts.some(Number.isNaN))return false;
+
+  const length=Math.max(latestParts.length,currentParts.length);
+  for(let i=0;i<length;i++){
+    const latestPart=latestParts[i]||0;
+    const currentPart=currentParts[i]||0;
+    if(latestPart!==currentPart)return latestPart>currentPart;
+  }
+  return false;
+}
+
+async function checkForUpdates(){
+  try{
+    const response=await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`,
+      {headers:{Accept:'application/vnd.github+json'}}
+    );
+    if(!response.ok)return;
+
+    const release=await response.json();
+    if(typeof release.tag_name !== 'string')return;
+
+    const latestVersion=release.tag_name.replace(/^v/, '');
+    const asset=Array.isArray(release.assets)
+      ? release.assets.find(item=>{
+          return typeof item.name==='string'
+            && /^BrightspaceDownloader-.+\.zip$/i.test(item.name)
+            && typeof item.browser_download_url==='string';
+        })
+      : null;
+    if(typeof release.html_url === 'string'
+      && asset
+      && isNewerVersion(latestVersion,CURRENT_VERSION)){
+      showUpdateBanner(latestVersion, release.html_url, asset.browser_download_url, asset.name);
+    }
+  }catch(error){
+    console.error('Update check failed', error);
+  }
+}
+
 async function save(){
   s=normalize({
     theme:$('theme').value,
@@ -341,6 +447,7 @@ $('savePrompt').onclick=async()=>{
   $('luChatWindow').checked=s.luChatWindow;
   render();
   await updateToolbarIcon();
+  await checkForUpdates();
 })().catch(e=>status.textContent=e.message);
 
 for(const id of ['theme','compact','language','autoSend','luChatWindow']){
