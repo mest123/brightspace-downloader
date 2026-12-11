@@ -1,20 +1,28 @@
 # Brightspace Downloader
+Download bestanden uit Brightspace of stuur ze direct naar LU Chat.
 
-Chrome extension voor Leiden University Brightspace.
-
-## Installatie
-
-1. Download deze repository als ZIP.
-2. Pak hem uit.
-3. Open Chrome.
-4. Ga naar chrome://extensions/
-5. Zet Developer Mode aan.
-6. Klik op "Load unpacked".
-7. Selecteer de uitgepakte map.
+## Installeren
+1. Download de [laatste versie](http://github.com/mest123/brightspace-downloader/releases/latest)
+2. Pak het ZIP-bestand uit
+3. Open:chrome://extensions
+4. Developer mode → Aan
+5. Load unpacked
+6. Selecteer de uitgepakte map
 
 ## Functies
-
-- Download Brightspace bestanden
-- Maak ZIP-bestanden aan
-- Stuur bestanden direct naar LU Chat
-- Custom prompts
+### Bestanden
+- Download complete cursusmappen
+- Behoudt de Brightspace mappenstructuur
+- Selecteer losse bestanden of complete modules
+- Automatische cursusnaam
+### LU Chat
+- Stuur geselecteerde bestanden direct naar LU Chat
+- Promptbibliotheek
+- Eigen prompts
+- Automatisch verzenden
+- Open LU Chat in een apart venster
+### Interface
+- Donkere modus
+- Compacte modus
+- Kleuren aanpassen
+- Bestand zoeken
