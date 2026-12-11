@@ -1,6 +1,9 @@
 # Brightspace Downloader
 Download bestanden uit Brightspace of stuur ze direct naar LU Chat.
 
+Totale downloads: ![Total Downloads](https://img.shields.io/github/downloads/mest123/brightspace-downloader/total)
+
+
 ## Installeren
 1. Download de [laatste versie](http://github.com/mest123/brightspace-downloader/releases/latest)
 2. Pak het ZIP-bestand uit
