@@ -29,7 +29,9 @@ jobs:
             build/BrightspaceDownloader-${{ steps.version.outputs.version }}.zip \
             . \
             -x ".git/*" \
-            -x ".github/*"
+            -x ".github/*" \
+            -x "*.md" \
+            -x "LICENSE"
 
       - name: Delete old release if exists
         continue-on-error: true
