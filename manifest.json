@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Brightspace Map Downloader",
+  "version": "3.0.0",
+
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+
+  "host_permissions": [
+    "https://brightspace.universiteitleiden.nl/*",
+    "https://luchat.universiteitleiden.nl/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_title": "Brightspace Downloader",
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["shared.css"],
+      "matches": [
+        "https://*/*"
+      ]
+    }
+  ],
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://brightspace.universiteitleiden.nl/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://luchat.universiteitleiden.nl/*"
+      ],
+      "js": [
+        "luchat.js"
+      ]
+    }
+  ]
+}
