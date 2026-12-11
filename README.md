@@ -1,7 +1,14 @@
 # Brightspace Downloader
-Download bestanden uit Brightspace of stuur ze direct naar LU Chat.
 
-Totale downloads: ![Total Downloads](https://img.shields.io/github/downloads/mest123/brightspace-downloader/total)
+![Release](https://img.shields.io/github/v/release/mest123/brightspace-downloader)
+![Downloads](https://img.shields.io/github/downloads/mest123/brightspace-downloader/total?label=downloads)
+![Latest](https://img.shields.io/github/downloads/mest123/brightspace-downloader/latest/total?label=latest)
+
+Download complete cursusmappen uit Brightspace of stuur bestanden direct naar LU Chat.
+
+Download complete cursusmappen uit Brightspace of stuur bestanden direct naar LU Chat.
+
+Download bestanden uit Brightspace of stuur ze direct naar LU Chat.
 
 
 ## Installeren
