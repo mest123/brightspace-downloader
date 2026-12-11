@@ -2,8 +2,8 @@ name: Release Extension
 
 on:
   push:
-    branches:
-      - main
+    paths:
+      - "manifest.json"
 
 permissions:
   contents: write
@@ -13,39 +13,49 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
 
-      - name: Read version
-        id: version
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check if version changed
+        id: versioncheck
         run: |
-          VERSION=$(jq -r '.version' manifest.json)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          OLD=$(git show HEAD^:manifest.json | jq -r '.version')
+          NEW=$(jq -r '.version' manifest.json)
+
+          echo "old=$OLD" >> $GITHUB_OUTPUT
+          echo "new=$NEW" >> $GITHUB_OUTPUT
+
+          if [ "$OLD" = "$NEW" ]; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Stop if no version change
+        if: steps.versioncheck.outputs.changed == 'false'
+        run: |
+          echo "Version not changed"
+          exit 0
 
       - name: Create zip
         run: |
           mkdir build
 
           zip -r \
-            build/BrightspaceDownloader-${{ steps.version.outputs.version }}.zip \
+            build/BrightspaceDownloader-${{ steps.versioncheck.outputs.new }}.zip \
             . \
             -x ".git/*" \
             -x ".github/*" \
             -x "*.md" \
             -x "LICENSE"
 
-      - name: Delete old release if exists
-        continue-on-error: true
-        uses: dev-drprasad/delete-tag-and-release@v1.1
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: Brightspace Downloader v${{ steps.version.outputs.version }}
+          tag_name: v${{ steps.versioncheck.outputs.new }}
+          name: Brightspace Downloader v${{ steps.versioncheck.outputs.new }}
           generate_release_notes: true
           files: |
-            build/BrightspaceDownloader-${{ steps.version.outputs.version }}.zip
+            build/BrightspaceDownloader-${{ steps.versioncheck.outputs.new }}.zip
