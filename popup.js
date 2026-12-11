@@ -51,15 +51,37 @@ let s={...defaults};
 let editingPromptId=null;
 let draggedPromptId=null;
 
+function normalizePrompts(value, fallback) {
+  const candidates = Array.isArray(value) ? value : fallback;
+  const seen = new Set();
+  return candidates.slice(0, 100).flatMap(item => {
+    if (!item || typeof item !== 'object' ||
+        typeof item.name !== 'string' || typeof item.prompt !== 'string') return [];
+    const name = item.name.trim().slice(0, 140);
+    const prompt = item.prompt.trim().slice(0, 20_000);
+    if (!name || !prompt) return [];
+    let id = typeof item.id === 'string' && item.id.length > 0 && item.id.length <= 100
+      ? item.id : crypto.randomUUID();
+    if (seen.has(id)) id = crypto.randomUUID();
+    seen.add(id);
+    return [{
+      id,
+      name,
+      description: typeof item.description === 'string' ? item.description.slice(0, 300) : '',
+      prompt
+    }];
+  });
+}
+
 function normalize(x){
   return {
     theme:['auto','light','dark'].includes(x.theme)?x.theme:'auto',
-    accent:themes[x.accent]?x.accent:'blue',
+    accent:Object.hasOwn(themes, x.accent)?x.accent:'blue',
     compact:Boolean(x.compact),
     language:x.language==='en'?'en':'nl',
     autoSend:Boolean(x.autoSend),
     luChatWindow:x.luChatWindow!==false,
-    prompts:Array.isArray(x.prompts)?x.prompts:defaults.prompts
+    prompts:normalizePrompts(x.prompts, defaults.prompts)
   };
 }
 
@@ -92,12 +114,12 @@ function movePrompt(id,offset){
   if(index<0||target<0||target>=s.prompts.length)return;
   const [prompt]=s.prompts.splice(index,1);
   s.prompts.splice(target,0,prompt);
-  save();
+  save().catch(error=>{status.textContent=error.message});
 }
 
 function removePrompt(id){
   s.prompts=s.prompts.filter(prompt=>prompt.id!==id);
-  save();
+  save().catch(error=>{status.textContent=error.message});
 }
 
 function openPromptModal(prompt=null){
@@ -146,7 +168,7 @@ function paintPrompts(){
       if(from<0||to<0)return;
       const [moved]=s.prompts.splice(from,1);
       s.prompts.splice(to,0,moved);
-      save();
+      save().catch(error=>{status.textContent=error.message});
     };
 
     const name=document.createElement('div');
@@ -165,7 +187,7 @@ function paintPrompts(){
 
     const actions=[
       ['✎','Bewerken',()=>openPromptModal(prompt)],
-      ['⧉','Dupliceren',()=>{const copy={...prompt,id:'prompt-'+Date.now(),name:prompt.name+' kopie'};s.prompts.splice(index+1,0,copy);save()}],
+        ['⧉','Dupliceren',()=>{const copy={...prompt,id:crypto.randomUUID(),name:prompt.name+' kopie'};s.prompts.splice(index+1,0,copy);save().catch(error=>{status.textContent=error.message})}],
       ['↑','Omhoog',()=>movePrompt(prompt.id,-1)],
       ['↓','Omlaag',()=>movePrompt(prompt.id,1)],
       ['×','Verwijderen',()=>removePrompt(prompt.id)]
@@ -199,6 +221,11 @@ function render(){
   const dark=s.theme==='dark'||(s.theme==='auto'&&media.matches);
   const t=themes[s.accent];
   const w=text[s.language];
+  $('autoSend').checked=false;
+  $('autoSend').disabled=true;
+  $('autoSend').title=s.language==='en'
+    ? 'Check attachments and send manually in LU Chat.'
+    : 'Controleer bijlagen en verzend handmatig in LU Chat.';
   for(const [key,value] of Object.entries({
     '--canvas':dark?'#111722':'#f6f8fc',
     '--card':dark?'#1b2431':'#fff',
@@ -298,7 +325,7 @@ $('savePrompt').onclick=async()=>{
   if(editingPromptId){
     s.prompts=s.prompts.map(item=>item.id===editingPromptId?{...item,name,description,prompt}:item);
   }else{
-    s.prompts.push({id:'prompt-'+Date.now(),name,description,prompt});
+    s.prompts.push({id:crypto.randomUUID(),name,description,prompt});
   }
   closePromptModal();
   await save();
@@ -330,7 +357,9 @@ button.onclick=async()=>{
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
     if(!tab?.id||!tab.url)throw Error(text[s.language].unsupported);
     const url=new URL(tab.url);
-    if(url.hostname!=='brightspace.universiteitleiden.nl')throw Error(text[s.language].unsupported);
+    if(url.origin !== 'https://brightspace.universiteitleiden.nl') {
+      throw new Error(text[s.language].unsupported);
+    }
     const message={type:'OPEN_BRIGHTSPACE_DOWNLOADER'};
     try{
       const reply=await chrome.tabs.sendMessage(tab.id,message);

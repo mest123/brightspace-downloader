@@ -778,13 +778,6 @@ a:focus-visible,
    ========================================================= */
 
 .panel {
-  --fg: var(--fg);
-  --muted: var(--muted);
-  --line: var(--line);
-  --soft: var(--soft);
-  --accent: var(--accent);
-  --strong: var(--strong);
-
   position: fixed;
   z-index: 2147483647;
   top: 20px;
@@ -1047,15 +1040,6 @@ a:focus-visible,
   stroke-linejoin: round;
 }
 
-.panel .download {
-  background: var(--accent);
-  color: #fff;
-}
-
-.panel .download:hover:not(:disabled) {
-  background: var(--strong);
-}
-
 .panel .lu-toggle {
   border: 1px solid transparent;
   background: var(--accent);
@@ -1241,4 +1225,8 @@ a:focus-visible,
 
 .panel.compact footer {
   padding: 10px 14px;
+}
+
+[hidden] {
+  display: none !important;
 }
